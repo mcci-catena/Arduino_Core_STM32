@@ -79,6 +79,40 @@ void initVariant(void)
 #if defined(HAVE_HWSERIAL4)
     Serial4.setSwapTxRx(true);
 #endif
+
+    // ------------------------------------------------------------------
+    // Vbat (VIN) sense input: PA4 (A0, net A0_VIN_MON).
+    //
+    // On Rev A the supply is measured with a resistor divider: R2 (200
+    // kohm) from +VIN and R1 (100 kohm) to ground, always connected. The
+    // midpoint goes through the solder jumper SJ3 to PA4 (ADC_IN4), which
+    // Catena5220::ReadVbat() reads.
+    //
+    // The STM32L0 resets PA4 to a floating digital input (GPIOA->MODER
+    // reads 0xEBFFFCFF after reset), and neither the bootloader, this core,
+    // nor the libraries change it. With the divider midpoint on a digital
+    // input, the input buffer leaks current in sleep. Measured on a
+    // Catena 5220 Rev A: about 74 uA average sleep current with PA4 left as
+    // a digital input, about 15 to 16 uA with PA4 in analog mode. About 11
+    // to 12 uA of the remainder is the divider itself (3.7 V / 300 kohm).
+    //
+    // Analog mode costs nothing: the ADC only needs the pin in analog mode,
+    // and analogRead() and ReadVbat() work unchanged. Set it here, once, so
+    // every sketch on this board gets it. A sketch that wants PA4 as a
+    // digital pin can still call pinMode().
+    //
+    // Not handled here: Rev B puts a switch in front of the divider,
+    // controlled by PA12 (net PA12_SEL), to stop the divider current. On
+    // Rev A, PA12 goes only to a test point (TP13), so there is nothing to
+    // control. Add the Rev B support when Rev B is in production.
+    // ------------------------------------------------------------------
+    GPIO_InitTypeDef gpio = {};
+
+    __HAL_RCC_GPIOA_CLK_ENABLE();
+    gpio.Pin = GPIO_PIN_4;
+    gpio.Mode = GPIO_MODE_ANALOG;
+    gpio.Pull = GPIO_NOPULL;
+    HAL_GPIO_Init(GPIOA, &gpio);
 }
 
 // ----------------------------------------------------------------------------
