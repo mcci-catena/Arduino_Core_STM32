@@ -698,7 +698,8 @@ void String::remove(unsigned int index, unsigned int count){
 	if (count > len - index) { count = len - index; }
 	char *writeTo = buffer + index;
 	len = len - count;
-	strncpy(writeTo, buffer + index + count,len - index);
+	// the source and destination overlap, so strncpy() is not allowed here.
+	memmove(writeTo, buffer + index + count, len - index);
 	buffer[len] = 0;
 }
 

@@ -158,9 +158,11 @@ HardwareSerial::HardwareSerial(void* peripheral)
 // the Rx/Tx pins for com port if defined. Allegedly this is needed
 // for Firmaata. The complicated #if allows PIN_SERIAL_RX/TX to be
 // defined but negative; and the typecasts allow Serial to be of
-// type other than HardwareSerial.
+// type other than HardwareSerial. If Serial is SerialUSB, it is a
+// USBSerial and can never be this object, so the test is left out; otherwise
+// the compiler warns that setRx() and setTx() write past a USBSerial.
 #if defined(Serial) && defined(PIN_SERIAL_RX) && defined(PIN_SERIAL_TX) && \
-    PIN_SERIAL_RX >= 0 && PIN_SERIAL_TX >= 0
+    PIN_SERIAL_RX >= 0 && PIN_SERIAL_TX >= 0 && ! ARDUINO_BSP_SERIAL_USB_IS_ENABLED()
   if ((void *)this == (void *)&Serial)
   {
     setRx(PIN_SERIAL_RX);
