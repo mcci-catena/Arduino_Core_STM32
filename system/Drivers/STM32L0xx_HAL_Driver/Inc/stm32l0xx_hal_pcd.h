@@ -368,7 +368,7 @@ do {\
   * @retval None
   */
 #define PCD_SET_EP_TX_STATUS(USBx, bEpNum, wState) do {\
-   register uint16_t _wRegVal;       \
+   uint16_t _wRegVal;       \
    \
     _wRegVal = PCD_GET_ENDPOINT(USBx, bEpNum) & USB_EPTX_DTOGMASK;\
    /* toggle first bit ? */     \
@@ -388,7 +388,7 @@ do {\
   * @retval None
   */
 #define PCD_SET_EP_RX_STATUS(USBx, bEpNum,wState) do {\
-    register uint16_t _wRegVal;   \
+    uint16_t _wRegVal;   \
     \
     _wRegVal = PCD_GET_ENDPOINT(USBx, bEpNum) & USB_EPRX_DTOGMASK;\
     /* toggle first bit ? */  \
@@ -409,7 +409,7 @@ do {\
   * @retval None
   */
 #define PCD_SET_EP_TXRX_STATUS(USBx,bEpNum,wStaterx,wStatetx) do {\
-    register uint32_t _wRegVal;   \
+    uint32_t _wRegVal;   \
     \
     _wRegVal = PCD_GET_ENDPOINT(USBx, bEpNum) & (USB_EPRX_DTOGMASK |USB_EPTX_STAT) ;\
     /* toggle first bit ? */  \
